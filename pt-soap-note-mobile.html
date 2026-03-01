@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+<meta name="theme-color" content="#0f1117"/>
+<title>PT SOAP Notes</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:#0f1117;color:#e8eaf2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.4;}
+#app{max-width:600px;margin:0 auto;padding:16px 12px 60px;}
+h1{font-size:22px;font-weight:700;margin-bottom:4px;}
+.subtitle{font-size:11px;color:#7b82a0;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;}
+.card{background:#1a1d27;border:1px solid #2e3350;border-radius:14px;padding:16px;margin-bottom:14px;}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sec-letter{width:32px;height:32px;border-radius:8px;background:#1e3a6e;color:#4f8ef7;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;font-family:monospace;}
+.sec-title{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#7b82a0;}
+.label{font-size:11px;color:#7b82a0;text-transform:uppercase;letter-spacing:.07em;margin:14px 0 8px;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px;}
+.chip{padding:10px 14px;border-radius:10px;border:1.5px solid #2e3350;background:#21253a;color:#7b82a0;font-size:14px;cursor:pointer;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;font-family:inherit;transition:border-color .15s,background .15s,color .15s;}
+.chip.on{border-color:#4f8ef7;background:#1e3a6e;color:#4f8ef7;font-weight:600;}
+.chip.green.on{border-color:#3ecf8e;background:#0d3326;color:#3ecf8e;}
+.pain-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
+.pain-btn{width:42px;height:42px;border-radius:8px;border:1.5px solid #2e3350;background:#21253a;color:#7b82a0;font-size:14px;cursor:pointer;font-family:monospace;display:flex;align-items:center;justify-content:center;}
+.pain-btn.on{border-color:#4f8ef7;background:#1e3a6e;color:#4f8ef7;font-weight:700;}
+input,textarea{width:100%;background:#21253a;border:1.5px solid #2e3350;border-radius:10px;padding:12px;color:#e8eaf2;font-size:15px;font-family:inherit;outline:none;display:block;margin-bottom:8px;}
+input:focus,textarea:focus{border-color:#4f8ef7;}
+textarea{min-height:72px;resize:vertical;}
+.mob-task{margin-bottom:14px;}
+.mob-label{font-size:13px;color:#e8eaf2;margin-bottom:6px;}
+.entry-row{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#21253a;border-radius:8px;margin-bottom:6px;}
+.entry-name{font-size:14px;}
+.entry-val{font-size:13px;color:#3ecf8e;font-family:monospace;margin-left:8px;}
+.del-btn{background:#3b1010;border:none;color:#f87171;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12px;min-height:34px;min-width:34px;}
+.add-btn{padding:10px 18px;border-radius:8px;border:1px solid #2e3350;background:#21253a;color:#7b82a0;font-size:14px;cursor:pointer;min-height:44px;font-family:inherit;margin-top:4px;}
+.add-btn.ready{border-color:#4f8ef7;background:#1e3a6e;color:#4f8ef7;}
+.gen-btn{width:100%;padding:18px;border-radius:14px;background:linear-gradient(135deg,#4f8ef7,#6366f1);border:none;color:#fff;font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;font-family:inherit;min-height:56px;}
+.patient-bar{background:#21253a;border:1px solid #2e3350;border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.patient-bar input{margin:0;flex:1;min-width:140px;background:transparent;border:none;padding:4px 0;font-size:15px;}
+.patient-bar input:focus{border:none;}
+.date-input{background:transparent!important;border:1px solid #2e3350!important;border-radius:8px!important;padding:6px 10px!important;color:#7b82a0!important;font-size:13px!important;font-family:monospace!important;width:auto!important;flex-shrink:0;}
+#output{display:none;}
+.note-block{margin-bottom:20px;}
+.note-lbl{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.note-ltr{font-family:monospace;font-size:13px;color:#4f8ef7;font-weight:600;}
+.note-section{font-size:11px;color:#7b82a0;text-transform:uppercase;letter-spacing:.08em;}
+.note-text{font-size:15px;line-height:1.75;color:#e8eaf2;}
+.copy-btn{width:100%;padding:16px;border-radius:12px;margin-bottom:10px;background:#1e3a6e;border:1.5px solid #4f8ef7;color:#4f8ef7;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;min-height:52px;transition:all .2s;}
+.copy-btn.done{background:#0d3326;border-color:#3ecf8e;color:#3ecf8e;}
+.back-btn{width:100%;padding:16px;border-radius:12px;background:#21253a;border:1px solid #2e3350;color:#7b82a0;font-size:15px;cursor:pointer;font-family:inherit;min-height:52px;}
+.mmt-grade-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.grade-btn{padding:9px 13px;border-radius:8px;border:1.5px solid #2e3350;background:#21253a;color:#7b82a0;font-family:monospace;font-size:14px;cursor:pointer;min-height:40px;}
+.grade-btn.on{border-color:#3ecf8e;background:#0d3326;color:#3ecf8e;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="builder">
+    <p class="subtitle">Home Health PT</p>
+    <h1>SOAP Note Builder</h1>
+    <div style="margin-bottom:16px;"></div>
+    <div class="patient-bar">
+      <input type="text" id="ptName" placeholder="Patient name / ID (optional)"/>
+      <input type="date" id="visitDate" class="date-input"/>
+    </div>
+    <!-- S -->
+    <div class="card">
+      <div class="sec-head"><div class="sec-letter">S</div><div class="sec-title">Subjective</div></div>
+      <div class="label">Patient Reports</div>
+      <div class="chips" id="chips-report"></div>
+      <div id="pain-section">
+        <div class="label">Pain Scale (0-10)</div>
+        <div class="pain-grid" id="pain-grid"></div>
+        <div class="label">Pain Location</div>
+        <div class="chips" id="chips-loc"></div>
+      </div>
+      <div class="label">Participation</div>
+      <div class="chips" id="chips-participation"></div>
+      <div class="label">Additional notes</div>
+      <textarea id="sNotes" placeholder="Any other subjective info..."></textarea>
+    </div>
+    <!-- O -->
+    <div class="card">
+      <div class="sec-head"><div class="sec-letter">O</div><div class="sec-title">Objective</div></div>
+      <div class="label">Functional Mobility</div>
+      <div id="mobility-section"></div>
+      <div class="label">Assistive Device</div>
+      <div class="chips" id="chips-device"></div>
+      <div class="label">Ambulation Distance</div>
+      <input type="text" id="ambDist" placeholder="e.g. 150 ft x2, household distances..."/>
+      <div class="label">Gait Quality</div>
+      <div class="chips" id="chips-gait"></div>
+      <div class="label">MMT - Manual Muscle Testing</div>
+      <div id="mmt-list"></div>
+      <input type="text" id="mmtInput" placeholder="Muscle group (e.g. R Hip Flexor)"/>
+      <div class="mmt-grade-grid" id="mmt-grades"></div>
+      <button class="add-btn" id="addMMT" onclick="doAddMMT()">+ Add MMT</button>
+      <div class="label">ROM</div>
+      <div id="rom-list"></div>
+      <input type="text" id="romInput" placeholder="Area (e.g. R Knee flexion)"/>
+      <div class="chips" id="chips-rom"></div>
+      <button class="add-btn" id="addROM" onclick="doAddROM()" style="margin-top:8px;">+ Add ROM</button>
+      <div class="label">Interventions Performed</div>
+      <div class="chips" id="chips-interventions"></div>
+      <div class="label">Additional notes</div>
+      <textarea id="oNotes" placeholder="Additional objective findings..."></textarea>
+    </div>
+    <!-- A -->
+    <div class="card">
+      <div class="sec-head"><div class="sec-letter">A</div><div class="sec-title">Assessment</div></div>
+      <div class="label">Progress</div>
+      <div class="chips" id="chips-progress"></div>
+      <div class="label">Skilled Care Justification</div>
+      <div class="chips" id="chips-skilled"></div>
+      <div class="label">Rehab Potential</div>
+      <div class="chips" id="chips-rehab"></div>
+      <div class="label">Additional notes</div>
+      <textarea id="aNotes" placeholder="Additional clinical reasoning..."></textarea>
+    </div>
+    <!-- P -->
+    <div class="card">
+      <div class="sec-head"><div class="sec-letter">P</div><div class="sec-title">Plan</div></div>
+      <div class="label">Frequency</div>
+      <div class="chips" id="chips-freq"></div>
+      <div class="label">Next Session Focus</div>
+      <div class="chips" id="chips-next"></div>
+      <div class="label">Discharge Status</div>
+      <div class="chips" id="chips-dc"></div>
+      <div class="label">Additional notes</div>
+      <textarea id="pNotes" placeholder="Additional plan details..."></textarea>
+    </div>
+    <button class="gen-btn" onclick="generateNote()">Generate Note</button>
+  </div>
+
+  <div id="output">
+    <p class="subtitle">Home Health PT</p>
+    <h1>Generated Note</h1>
+    <div style="margin-bottom:16px;"></div>
+    <div class="card" id="note-card"></div>
+    <button class="copy-btn" id="copyBtn" onclick="copyNote()">Copy Note</button>
+    <button class="back-btn" onclick="goBack()">Edit Note</button>
+  </div>
+</div>
+
+<script>
+var DATA = {
+  report: ["No complaints","Improved","Same","Worse","Reports pain","Reports fatigue","Reports dizziness","Reports SOB"],
+  loc: ["LB","Hip","Knee","Ankle","Foot","Shoulder","Elbow","Wrist","Cervical","Thoracic","Hip Flexor","Quad","Hamstring","Calf"],
+  participation: ["Cooperative","Willing","Good effort","Fatigued","Reluctant","Confused","Anxious"],
+  device: ["No device","Straight cane","Quad cane","Standard walker","Rollator","Wheelchair","Axillary crutches"],
+  gait: ["WNL","Slow","Antalgic","Shuffling","Ataxic","Unsteady","Wide-based","Improved from last"],
+  interventions: ["Therapeutic exercise","Gait training","Balance training","Transfer training","Stair training","HEP instruction","HEP review/progression","Manual therapy","Patient education","Caregiver training","ADL training","Fall prevention education","Safety assessment"],
+  progress: ["Progressing well","Minimal progress","No change","Regression noted","Met short-term goals"],
+  skilled: ["Safety concern","Skilled strengthening","Balance deficits","Gait training needed","Post-surgical","Pain management","Complexity of condition","Caregiver training needed","HEP modification needed"],
+  rehab: ["Good","Fair","Poor","Guarded"],
+  freq: ["1x/week","2x/week","3x/week","2x/month","PRN"],
+  next: ["Continue POC","Progress HEP","Focus on strength","Focus on balance","Focus on gait","Focus on transfers","Stair training","D/C planning","Reassessment"],
+  dc: ["Continue current POC","Approaching D/C","D/C this visit","Refer to outpatient"],
+  rom: ["WNL","Mildly limited","Moderately limited","Severely limited"]
+};
+var MOBILITY_TASKS = ["Bed mobility","Supine to Sit","Sit to Stand","Transfers","Ambulation","Stairs","Floor recovery"];
+var ASSIST_LEVELS = ["Independent","Supervision","Min A","Mod A","Max A","Dependent"];
+var MMT_GRADES = ["0","1","2","3","3+","4-","4","4+","5"];
+
+var multiSel = {};
+var singleSel = {};
+var mobility = {};
+var mmtData = {};
+var romData = {};
+var mmtGrade = null;
+var romLevel = null;
+var painScore = null;
+
+["report","loc","participation","gait","interventions","progress","skilled","next"].forEach(function(k){ multiSel[k] = {}; });
+["device","rehab","freq","dc"].forEach(function(k){ singleSel[k] = null; });
+
+function makeChips(id, key, isMulti, isGreen) {
+  var el = document.getElementById("chips-" + id);
+  el.innerHTML = "";
+  DATA[key].forEach(function(val) {
+    var btn = document.createElement("button");
+    btn.className = "chip" + (isGreen ? " green" : "");
+    btn.textContent = val;
+    var active = isMulti ? !!multiSel[key][val] : singleSel[key] === val;
+    if (active) btn.className += " on";
+    btn.onclick = function() {
+      if (isMulti) {
+        multiSel[key][val] = !multiSel[key][val];
+        if (key === "report") updatePainVis();
+      } else {
+        singleSel[key] = (singleSel[key] === val) ? null : val;
+      }
+      makeChips(id, key, isMulti, isGreen);
+    };
+    el.appendChild(btn);
+  });
+}
+
+function makePainGrid() {
+  var el = document.getElementById("pain-grid");
+  el.innerHTML = "";
+  for (var i = 0; i <= 10; i++) {
+    (function(n) {
+      var btn = document.createElement("button");
+      btn.className = "pain-btn" + (painScore === n ? " on" : "");
+      btn.textContent = n;
+      btn.onclick = function() { painScore = (painScore === n) ? null : n; makePainGrid(); };
+      el.appendChild(btn);
+    })(i);
+  }
+}
+
+function makeMobility() {
+  var el = document.getElementById("mobility-section");
+  el.innerHTML = "";
+  MOBILITY_TASKS.forEach(function(task) {
+    var wrap = document.createElement("div");
+    wrap.className = "mob-task";
+    var lbl = document.createElement("div");
+    lbl.className = "mob-label";
+    lbl.textContent = task;
+    wrap.appendChild(lbl);
+    var row = document.createElement("div");
+    row.className = "chips";
+    ASSIST_LEVELS.forEach(function(level) {
+      var btn = document.createElement("button");
+      btn.className = "chip green" + (mobility[task] === level ? " on" : "");
+      btn.textContent = level;
+      btn.onclick = function() {
+        mobility[task] = (mobility[task] === level) ? null : level;
+        makeMobility();
+      };
+      row.appendChild(btn);
+    });
+    wrap.appendChild(row);
+    el.appendChild(wrap);
+  });
+}
+
+function makeMMTGrades() {
+  var el = document.getElementById("mmt-grades");
+  el.innerHTML = "";
+  MMT_GRADES.forEach(function(g) {
+    var btn = document.createElement("button");
+    btn.className = "grade-btn" + (mmtGrade === g ? " on" : "");
+    btn.textContent = g;
+    btn.onclick = function() { mmtGrade = (mmtGrade === g) ? null : g; makeMMTGrades(); updateAddBtns(); };
+    el.appendChild(btn);
+  });
+}
+
+function makeMMTList() {
+  var el = document.getElementById("mmt-list");
+  el.innerHTML = "";
+  Object.keys(mmtData).forEach(function(m) {
+    var row = document.createElement("div");
+    row.className = "entry-row";
+    var name = document.createElement("span");
+    name.className = "entry-name";
+    name.textContent = m;
+    var right = document.createElement("div");
+    right.style.cssText = "display:flex;align-items:center;gap:8px;";
+    var val = document.createElement("span");
+    val.className = "entry-val";
+    val.textContent = mmtData[m] + "/5";
+    var del = document.createElement("button");
+    del.className = "del-btn";
+    del.textContent = "X";
+    del.onclick = (function(muscle){ return function(){ delete mmtData[muscle]; makeMMTList(); }; })(m);
+    right.appendChild(val); right.appendChild(del);
+    row.appendChild(name); row.appendChild(right);
+    el.appendChild(row);
+  });
+}
+
+function makeROMList() {
+  var el = document.getElementById("rom-list");
+  el.innerHTML = "";
+  Object.keys(romData).forEach(function(a) {
+    var row = document.createElement("div");
+    row.className = "entry-row";
+    var name = document.createElement("span");
+    name.className = "entry-name";
+    name.textContent = a;
+    var right = document.createElement("div");
+    right.style.cssText = "display:flex;align-items:center;gap:8px;";
+    var val = document.createElement("span");
+    val.style.cssText = "font-size:12px;color:#7b82a0;";
+    val.textContent = romData[a];
+    var del = document.createElement("button");
+    del.className = "del-btn";
+    del.textContent = "X";
+    del.onclick = (function(area){ return function(){ delete romData[area]; makeROMList(); }; })(a);
+    right.appendChild(val); right.appendChild(del);
+    row.appendChild(name); row.appendChild(right);
+    el.appendChild(row);
+  });
+}
+
+function makeROMChips() {
+  var el = document.getElementById("chips-rom");
+  el.innerHTML = "";
+  DATA.rom.forEach(function(val) {
+    var btn = document.createElement("button");
+    btn.className = "chip" + (romLevel === val ? " on" : "");
+    btn.textContent = val;
+    btn.onclick = function() { romLevel = (romLevel === val) ? null : val; makeROMChips(); updateAddBtns(); };
+    el.appendChild(btn);
+  });
+}
+
+function updateAddBtns() {
+  var mmtR = document.getElementById("mmtInput").value.trim() && mmtGrade;
+  var romR = document.getElementById("romInput").value.trim() && romLevel;
+  document.getElementById("addMMT").className = "add-btn" + (mmtR ? " ready" : "");
+  document.getElementById("addROM").className = "add-btn" + (romR ? " ready" : "");
+}
+
+function doAddMMT() {
+  var muscle = document.getElementById("mmtInput").value.trim();
+  if (!muscle || !mmtGrade) return;
+  mmtData[muscle] = mmtGrade;
+  document.getElementById("mmtInput").value = "";
+  mmtGrade = null;
+  makeMMTList(); makeMMTGrades(); updateAddBtns();
+}
+
+function doAddROM() {
+  var area = document.getElementById("romInput").value.trim();
+  if (!area || !romLevel) return;
+  romData[area] = romLevel;
+  document.getElementById("romInput").value = "";
+  romLevel = null;
+  makeROMList(); makeROMChips(); updateAddBtns();
+}
+
+function updatePainVis() {
+  document.getElementById("pain-section").style.display = multiSel.report["No complaints"] ? "none" : "block";
+}
+
+function getMulti(key) {
+  return Object.keys(multiSel[key]).filter(function(k){ return multiSel[key][k]; });
+}
+
+function generateNote() {
+  var ptName = document.getElementById("ptName").value.trim() || "Patient";
+  var visitDate = document.getElementById("visitDate").value;
+  var out = { S:[], O:[], A:[], P:[] };
+
+  // S
+  var noC = !!multiSel.report["No complaints"];
+  var reps = getMulti("report");
+  var s = ptName;
+  if (reps.length) {
+    if (noC) s += " denied pain or new complaints at time of visit.";
+    else s += " reported " + reps.filter(function(r){ return r !== "No complaints"; }).join(", ").toLowerCase() + ".";
+  } else { s += "."; }
+  if (painScore !== null && !noC) {
+    var locs = getMulti("loc");
+    var locStr = locs.length ? " in the " + locs.join(", ") : "";
+    s += " Pain rated " + painScore + "/10" + locStr + ".";
+  }
+  var parts = getMulti("participation");
+  if (parts.length) s += " Patient was " + parts.join(", ").toLowerCase() + " during the session.";
+  var sN = document.getElementById("sNotes").value.trim();
+  if (sN) s += " " + sN;
+  if (s !== ptName + ".") out.S.push(s);
+
+  // O
+  var mobKeys = Object.keys(mobility).filter(function(k){ return mobility[k]; });
+  if (mobKeys.length) {
+    var grp = {};
+    mobKeys.forEach(function(t){ var l=mobility[t]; if(!grp[l])grp[l]=[]; grp[l].push(t.toLowerCase()); });
+    var pArr = Object.keys(grp).map(function(l){ return grp[l].join(", ") + " with " + l; });
+    out.O.push("Patient demonstrated: " + pArr.join("; ") + ".");
+  }
+  if (singleSel.device && singleSel.device !== "No device") out.O.push("Ambulated with " + singleSel.device.toLowerCase() + ".");
+  var ambD = document.getElementById("ambDist").value.trim();
+  if (ambD) out.O.push("Ambulation distance: " + ambD + ".");
+  var gaitQ = getMulti("gait");
+  if (gaitQ.length) out.O.push("Gait quality noted as " + gaitQ.join(", ").toLowerCase() + ".");
+  var mmtK = Object.keys(mmtData);
+  if (mmtK.length) out.O.push("Manual muscle testing: " + mmtK.map(function(m){ return m+" "+mmtData[m]+"/5"; }).join(", ") + ".");
+  var romK = Object.keys(romData);
+  if (romK.length) out.O.push("ROM assessed: " + romK.map(function(a){ return a+" ("+romData[a].toLowerCase()+")"; }).join(", ") + ".");
+  var intv = getMulti("interventions");
+  if (intv.length) out.O.push("Skilled interventions included: " + intv.join(", ").toLowerCase() + ".");
+  var oN = document.getElementById("oNotes").value.trim();
+  if (oN) out.O.push(oN);
+
+  // A
+  var prog = getMulti("progress");
+  if (prog.length) out.A.push("Patient is " + prog.join(", ").toLowerCase() + ".");
+  var skil = getMulti("skilled");
+  if (skil.length) out.A.push("Skilled physical therapy continues to be warranted due to " + skil.join(", ").toLowerCase() + ".");
+  if (singleSel.rehab) out.A.push("Rehabilitation potential is " + singleSel.rehab.toLowerCase() + ".");
+  var aN = document.getElementById("aNotes").value.trim();
+  if (aN) out.A.push(aN);
+
+  // P
+  if (singleSel.freq) out.P.push("Plan to continue physical therapy " + singleSel.freq + ".");
+  var nxt = getMulti("next");
+  if (nxt.length) out.P.push("Next session will focus on: " + nxt.join(", ").toLowerCase() + ".");
+  if (singleSel.dc) out.P.push("Discharge status: " + singleSel.dc.toLowerCase() + ".");
+  var pN = document.getElementById("pNotes").value.trim();
+  if (pN) out.P.push(pN);
+
+  showOutput(out, ptName, visitDate);
+}
+
+function showOutput(out, ptName, visitDate) {
+  var card = document.getElementById("note-card");
+  card.innerHTML = "";
+  var names = {S:"Subjective",O:"Objective",A:"Assessment",P:"Plan"};
+
+  if (visitDate) {
+    var d = new Date(visitDate + "T12:00:00");
+    var ds = d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+    var dl = document.createElement("div");
+    dl.style.cssText = "font-size:12px;color:#7b82a0;font-family:monospace;margin-bottom:6px;";
+    dl.textContent = ds;
+    card.appendChild(dl);
+  }
+  if (ptName && ptName !== "Patient") {
+    var nl = document.createElement("div");
+    nl.style.cssText = "font-size:16px;font-weight:700;margin-bottom:16px;";
+    nl.textContent = ptName;
+    card.appendChild(nl);
+  }
+  ["S","O","A","P"].forEach(function(l) {
+    if (!out[l] || !out[l].length) return;
+    var block = document.createElement("div");
+    block.className = "note-block";
+    var lbl = document.createElement("div");
+    lbl.className = "note-lbl";
+    lbl.innerHTML = '<span class="note-ltr">'+l+':</span><span class="note-section">'+names[l]+'</span>';
+    var txt = document.createElement("p");
+    txt.className = "note-text";
+    txt.textContent = out[l].join(" ");
+    block.appendChild(lbl); block.appendChild(txt);
+    card.appendChild(block);
+  });
+
+  window._note = out;
+  window._ptName = ptName;
+  window._date = visitDate;
+
+  document.getElementById("builder").style.display = "none";
+  document.getElementById("output").style.display = "block";
+  document.getElementById("copyBtn").className = "copy-btn";
+  document.getElementById("copyBtn").textContent = "Copy Note";
+  window.scrollTo(0,0);
+}
+
+function copyNote() {
+  var names = {S:"Subjective",O:"Objective",A:"Assessment",P:"Plan"};
+  var t = "";
+  if (window._ptName && window._ptName !== "Patient") t += window._ptName + "\n";
+  if (window._date) {
+    var d = new Date(window._date + "T12:00:00");
+    t += d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}) + "\n\n";
+  }
+  ["S","O","A","P"].forEach(function(l) {
+    if (window._note[l] && window._note[l].length)
+      t += l + " (" + names[l] + "):\n" + window._note[l].join(" ") + "\n\n";
+  });
+  t = t.trim();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function(){ flashCopy(); }).catch(function(){ fallbackCopy(t); });
+  } else { fallbackCopy(t); }
+}
+
+function fallbackCopy(t) {
+  var ta = document.createElement("textarea");
+  ta.value = t;
+  ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+  flashCopy();
+}
+
+function flashCopy() {
+  var btn = document.getElementById("copyBtn");
+  btn.className = "copy-btn done";
+  btn.textContent = "Copied!";
+  setTimeout(function(){ btn.className = "copy-btn"; btn.textContent = "Copy Note"; }, 2500);
+}
+
+function goBack() {
+  document.getElementById("output").style.display = "none";
+  document.getElementById("builder").style.display = "block";
+  window.scrollTo(0,0);
+}
+
+function init() {
+  document.getElementById("visitDate").value = new Date().toISOString().split("T")[0];
+  makeChips("report","report",true,false);
+  makeChips("loc","loc",true,false);
+  makeChips("participation","participation",true,false);
+  makeChips("device","device",false,false);
+  makeChips("gait","gait",true,false);
+  makeChips("interventions","interventions",true,false);
+  makeChips("progress","progress",true,false);
+  makeChips("skilled","skilled",true,false);
+  makeChips("rehab","rehab",false,false);
+  makeChips("freq","freq",false,false);
+  makeChips("next","next",true,false);
+  makeChips("dc","dc",false,false);
+  makePainGrid();
+  makeMobility();
+  makeMMTGrades();
+  makeROMChips();
+  document.getElementById("mmtInput").addEventListener("input", updateAddBtns);
+  document.getElementById("romInput").addEventListener("input", updateAddBtns);
+}
+
+init();
+</script>
+</body>
+</html>
